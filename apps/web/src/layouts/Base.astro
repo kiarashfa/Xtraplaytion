@@ -82,7 +82,7 @@ const imageUrl = new URL(url(image), Astro.site);
     >
       <a href={url()} class="flex min-h-11 items-center gap-2 text-lg font-semibold tracking-tight">
         <img src={url('favicon.svg')} alt="" width="28" height="28" />
-        <span>{SITE.name}</span>
+        <span class="first-letter:text-accent">{SITE.name}</span>
       </a>
       <nav class="me-auto hidden gap-0.5 md:flex" aria-label={t('nav.main')}>
         {nav.map((n) => (

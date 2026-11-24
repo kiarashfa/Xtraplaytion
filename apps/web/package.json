@@ -14,7 +14,7 @@
     "notices:update": "node scripts/notices.ts --update",
     "record": "node scripts/record.ts",
     "gallery": "node scripts/gallery.ts",
-    "og": "node scripts/og.ts"
+    "brand": "node scripts/brand/brand.ts"
   },
   "dependencies": {
     "@astrojs/mdx": "8.1.2",

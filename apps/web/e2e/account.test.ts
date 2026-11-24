@@ -11,7 +11,7 @@ import { PRESETS } from '../src/lib/presets.ts';
 import { hydrated, openPage, targets } from './browsers.ts';
 
 const baseURL = inject('baseURL');
-const PHOTO = fileURLToPath(new URL('../public/og/site.png', import.meta.url));
+const PHOTO = fileURLToPath(new URL('../public/og-image.jpg', import.meta.url));
 
 async function setUpProfile(page: Page, name: string) {
   await page.goto('./user/', { waitUntil: 'networkidle' });

@@ -20,6 +20,7 @@
     "test:engines": "pnpm -r --if-present test:engines",
     "notices:check": "pnpm --filter @xtraplaytion/web notices:check",
     "notices:update": "pnpm --filter @xtraplaytion/web notices:update",
+    "brand": "pnpm --filter @xtraplaytion/web brand",
     "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm build && pnpm notices:check"
   },
   "devDependencies": {

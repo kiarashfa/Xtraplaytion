@@ -25,12 +25,7 @@ const { catalog } = localeInfo();
 const templates = Object.fromEntries(keys.map((k) => [k, catalog[k]]));
 ---
 
-<Base
-  title={fm.title}
-  description={fm.description}
-  image={`og/lesson-${fm.n}.png`}
-  imageAlt={`${t('lessons.lesson', { n: fm.n })}: ${fm.title}`}
->
+<Base title={fm.title} description={fm.description}>
   <article class="lesson mx-auto max-w-[720px] py-8 sm:py-12">
     <p class="flex flex-wrap items-center gap-2.5 text-[13px] font-medium text-muted">
       <a

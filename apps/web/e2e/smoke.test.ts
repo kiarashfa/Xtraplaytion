@@ -81,7 +81,7 @@ describe.each(targets)('$name', (target) => {
     const { context } = await openPage(browser, target, baseURL);
     const res = await context.request.get('THIRD_PARTY.md');
     expect(res.status()).toBe(200);
-    expect(await res.text()).toContain('# Third-party notices');
+    expect(await res.text()).toContain('# Third-party material');
     await context.close();
   });
 

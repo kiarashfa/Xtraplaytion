@@ -45,29 +45,80 @@ export default defineConfig({
       // Astro inlines its island loader into every page; Tailwind generates the base CSS.
       alwaysInclude: ['astro', 'tailwindcss'],
       labels: {
-        astro: 'Astro (page framework, island loader)',
-        svelte: 'Svelte (interactive components)',
-        '@astrojs/svelte': 'Astro Svelte integration (client renderer)',
-        tailwindcss: 'Tailwind CSS (base styles)',
-        '@fontsource-variable/inter': 'Inter font (packaged by Fontsource)',
-        '@fontsource/jetbrains-mono': 'JetBrains Mono font (packaged by Fontsource)',
-        katex: 'KaTeX (formula rendering, with its fonts)',
+        astro: { name: 'Astro', use: 'Page framework and island loader' },
+        '@astrojs/svelte': {
+          name: 'Astro Svelte integration',
+          use: 'Client renderer for Svelte components',
+        },
+        svelte: { name: 'Svelte', use: 'Interactive components' },
+        tailwindcss: { name: 'Tailwind CSS', use: 'Base styles' },
+        katex: { name: 'KaTeX', use: 'Formula rendering, with its fonts' },
+        '@mathjax/src': { name: 'MathJax', use: 'LaTeX in titles of exported images and videos' },
+        '@mathjax/mathjax-newcm-font': {
+          name: 'MathJax New Computer Modern font data',
+          use: 'Math glyphs for MathJax',
+        },
+        gifenc: { name: 'gifenc', use: 'GIF export' },
+        mediabunny: { name: 'Mediabunny', use: 'MP4 and WebM video export' },
+        '@fontsource-variable/inter': {
+          name: 'Inter (packaged by Fontsource)',
+          use: 'Interface text',
+        },
+        '@fontsource/jetbrains-mono': {
+          name: 'JetBrains Mono (packaged by Fontsource)',
+          use: 'Code and numbers',
+        },
       },
+      fonts: [
+        '@fontsource-variable/inter',
+        '@fontsource/jetbrains-mono',
+        '@mathjax/mathjax-newcm-font',
+      ],
+      fontsNote:
+        'All fonts are self-hosted with the site. The KaTeX fonts ship with KaTeX and are covered by its license. The social card generator in `apps/web/scripts/brand` keeps its own copies of Inter to draw the card image; they are not served by the site, and their license is in `apps/web/scripts/brand/fonts/FONT-LICENSES.txt`.',
+      services: [
+        {
+          name: 'Google Analytics 4',
+          use: 'Visit statistics, only after consent',
+          terms: 'Google Analytics Terms of Service',
+          termsUrl: 'https://marketingplatform.google.com/about/analytics/terms/us/',
+        },
+        {
+          name: 'Google Drive',
+          use: "Optional cloud save in the visitor's own Drive (a hidden app folder), with Google's sign-in script loaded only when needed",
+          terms: 'Google API Services User Data Policy',
+          termsUrl: 'https://developers.google.com/terms/api-services-user-data-policy',
+        },
+        {
+          name: 'Dropbox',
+          use: "Optional cloud save in the visitor's own Dropbox (the Apps/Xtraplaytion folder)",
+          terms: 'Dropbox Terms of Service',
+        },
+      ],
       // Algorithms ported into packages/dmath.
       extras: [
         {
           name: 'fdlibm',
-          label: 'fdlibm math library (ported in packages/dmath)',
+          label: 'fdlibm',
+          use: 'Math functions, ported in packages/dmath',
           license: 'fdlibm notice',
           homepage: 'https://www.netlib.org/fdlibm/',
           text: 'Copyright (C) 1993-2004 by Sun Microsystems, Inc. All rights reserved.\n\nDeveloped at SunPro, a Sun Microsystems, Inc. business.\nPermission to use, copy, modify, and distribute this\nsoftware is freely granted, provided that this notice\nis preserved.',
         },
         {
           name: 'musl',
-          label: 'musl libc math routines (argument reduction, ported in packages/dmath)',
+          label: 'musl libc',
+          use: 'Math routines (argument reduction), ported in packages/dmath',
           license: 'MIT',
           homepage: 'https://musl.libc.org',
           text: 'Copyright © 2005-2020 Rich Felker, et al.\n\nPermission is hereby granted, free of charge, to any person obtaining\na copy of this software and associated documentation files (the\n"Software"), to deal in the Software without restriction, including\nwithout limitation the rights to use, copy, modify, merge, publish,\ndistribute, sublicense, and/or sell copies of the Software, and to\npermit persons to whom the Software is furnished to do so, subject to\nthe following conditions:\n\nThe above copyright notice and this permission notice shall be\nincluded in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,\nEXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF\nMERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.\nIN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY\nCLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,\nTORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE\nSOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.',
+        },
+        {
+          name: 'xoshiro128**',
+          label: 'xoshiro128** (Blackman and Vigna)',
+          use: 'Seeded random numbers, implemented in packages/dmath',
+          license: 'Public domain',
+          text: 'xoshiro128** by Blackman and Vigna is in the public domain. Xtraplaytion implements it in packages/dmath/src/rng.ts.',
         },
       ],
     }),

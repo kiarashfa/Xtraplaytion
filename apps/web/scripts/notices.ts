@@ -3,7 +3,8 @@
  *
  * As an Astro integration: collects every npm package whose code or assets end
  * up in the shipped site, checks each license against an allowlist (failing the
- * build otherwise) and writes dist/THIRD_PARTY.md (summary table + full texts).
+ * build otherwise) and writes dist/THIRD_PARTY.md in the standard layout (Software,
+ * Fonts, Data and services, License texts).
  * Shipped = client JS chunks + emitted assets (CSS, fonts, images) of every
  * build environment; server-side prerender chunks never reach visitors.
  *
@@ -28,19 +29,39 @@ export const NOTICES_FILE = 'THIRD_PARTY.md';
 export interface ExtraNotice {
   name: string;
   label?: string;
+  /** What the material is used for (the "Used for" cell). */
+  use?: string;
   version?: string;
   license: string;
   homepage?: string;
   text: string;
 }
 
-export interface NoticesOptions {
+export interface Service {
+  name: string;
+  url?: string;
+  use: string;
+  terms: string;
+  termsUrl?: string;
+}
+
+export interface PageParts {
+  /** Package names listed under Fonts instead of Software. */
+  fonts?: string[];
+  /** Markdown paragraph under the Fonts table. */
+  fontsNote?: string;
+  services?: Service[];
+  /** Statements a provider requires verbatim, one per bullet. */
+  requiredNotices?: string[];
+}
+
+export interface NoticesOptions extends PageParts {
   /** SPDX identifiers that may ship. */
   allow: string[];
   /** Packages that ship without appearing as bundle files (inlined runtimes, generated CSS). */
   alwaysInclude?: string[];
-  /** Friendly names for the summary table, by package name. */
-  labels?: Record<string, string>;
+  /** Friendly name and "used for" phrase for the tables, by package name. */
+  labels?: Record<string, { name: string; use: string }>;
   /** Non-npm material (ported algorithms, data, etc.). */
   extras?: ExtraNotice[];
 }
@@ -48,6 +69,7 @@ export interface NoticesOptions {
 export interface PackageInfo {
   name: string;
   label?: string;
+  use?: string;
   version: string;
   license: string;
   homepage: string;
@@ -138,35 +160,115 @@ export function licenseAllowed(expr: string, allow: ReadonlySet<string>): boolea
 
 const cell = (s: string) => s.replace(/\|/g, '\\|');
 
-export function renderNotices(packages: PackageInfo[], extras: ExtraNotice[]): string {
+const LICENSE_NAMES: Record<string, string> = {
+  MIT: 'MIT License',
+  ISC: 'ISC License',
+  'OFL-1.1': 'SIL Open Font License 1.1',
+  'Apache-2.0': 'Apache License 2.0',
+  'MPL-2.0': 'Mozilla Public License 2.0',
+  'BSD-3-Clause': 'BSD 3-Clause License',
+};
+
+/** The first copyright holder named in a license text, without years or "All rights reserved". */
+function copyrightHolder(text: string): string {
+  // A real notice reads "Copyright (c) ..." or "Copyright 2020 ...", not the word in license boilerplate.
+  const line = text.split('\n').find((l) => /copyright\s*(\(c\)|©|\d{4})/i.test(l));
+  if (!line) return '';
+  const holder = (
+    line
+      .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+      .replace(/^.*?copyright\s*/i, '')
+      .replace(/^(\(c\)|©)\s*/i, '')
+      .replace(/^[\d\s,\-–]+(present,?)?\s*/i, '')
+      .replace(/^by\s+/i, '')
+      .replace(/\s*all rights reserved\.?/i, '')
+      .split(/\s\(|;/)[0] ?? ''
+  )
+    .replace(/(?<!\b(?:Inc|Corp|Co|al))\.\s*$/, '')
+    .trim();
+  return holder.length > 60 ? `${holder.slice(0, 57).trim()}...` : holder;
+}
+
+const host = (url: string) => url.replace(/^https?:\/\//, '').replace(/\/$/, '');
+
+export function renderNotices(
+  packages: PackageInfo[],
+  extras: ExtraNotice[],
+  page: PageParts = {},
+): string {
+  const fonts = new Set(page.fonts ?? []);
   const entries = [...packages, ...extras].sort((a, b) =>
     (a.label ?? a.name).localeCompare(b.label ?? b.name, 'en'),
   );
-  const rows = entries.map(
-    (e) =>
-      `| ${cell(e.label ?? e.name)} | ${e.version ?? ''} | ${cell(e.license)} | ${e.homepage ? `<${e.homepage}>` : ''} |`,
+  const title = (e: ExtraNotice) =>
+    e.homepage ? `[${cell(e.label ?? e.name)}](${e.homepage})` : cell(e.label ?? e.name);
+  const software = entries
+    .filter((e) => !fonts.has(e.name))
+    .map((e) => `| ${title(e)} | ${cell(e.use ?? '')} | ${cell(e.license)} |`);
+  const fontRows = entries
+    .filter((e) => fonts.has(e.name))
+    .map(
+      (e) =>
+        `| ${cell(e.label ?? e.name)} | ${cell(e.license)} | ${e.homepage ? `[${host(e.homepage)}](${e.homepage})` : ''} |`,
+    );
+  const services = (page.services ?? []).map(
+    (s) =>
+      `| ${s.url ? `[${cell(s.name)}](${s.url})` : cell(s.name)} | ${cell(s.use)} | ${s.termsUrl ? `[${cell(s.terms)}](${s.termsUrl})` : cell(s.terms)} |`,
   );
-  const texts = entries.map((e) =>
+  // One collapsed block per distinct license text, naming every package it covers.
+  const groups = new Map<string, { license: string; names: string[] }>();
+  for (const e of entries) {
+    const text = e.text || `This package includes no license file. License: ${e.license}.`;
+    const g = groups.get(text) ?? { license: e.license, names: [] };
+    g.names.push(`${e.name}${e.version ? ` ${e.version}` : ''}`);
+    groups.set(text, g);
+  }
+  // The title is the license name; when several blocks share a name, the first copyright holder tells them apart.
+  const nameOf = (license: string) => LICENSE_NAMES[license] ?? license;
+  const sameName = new Map<string, number>();
+  for (const g of groups.values())
+    sameName.set(nameOf(g.license), (sameName.get(nameOf(g.license)) ?? 0) + 1);
+  const titleOf = (text: string, g: { license: string; names: string[] }) => {
+    const name = nameOf(g.license);
+    if ((sameName.get(name) ?? 0) < 2) return name;
+    return `${name}: ${copyrightHolder(text) || g.names[0]}`;
+  };
+  const texts = [...groups].map(([text, g]) =>
     [
-      `### ${e.name}${e.version ? ` ${e.version}` : ''}`,
+      '<details>',
+      `<summary>${titleOf(text, g)}</summary>`,
       '',
       '````text',
-      e.text || `This package includes no license file. License: ${e.license}.`,
+      text,
       '````',
+      '',
+      '</details>',
     ].join('\n'),
   );
+  const section = (heading: string, ...body: string[][]) =>
+    body.flat().length ? ['', `## ${heading}`, '', ...body.flat()] : [];
   return [
-    '# Third-party notices',
+    '# Third-party material',
     '',
-    'Xtraplaytion includes the third-party software and fonts listed below. Each remains under its own license; the KFA Source-Available License does not apply to them. This file is generated from the files the website actually ships.',
-    '',
-    '| Component | Version | License | Source |',
-    '| --- | --- | --- | --- |',
-    ...rows,
-    '',
-    '## License texts',
-    '',
-    texts.join('\n\n'),
+    'Xtraplaytion includes or relies on the third-party material listed here. Each item stays under its own license, and the KFA Source-Available License does not apply to it. The software, fonts and license texts below are generated from the files the website actually ships.',
+    ...section(
+      'Required notices',
+      (page.requiredNotices ?? []).map((n) => `- ${n}`),
+    ),
+    ...section(
+      'Software',
+      software.length ? ['| Name | Used for | License |', '| --- | --- | --- |', ...software] : [],
+    ),
+    ...section(
+      'Fonts',
+      fontRows.length ? ['| Font | License | Source |', '| --- | --- | --- |', ...fontRows] : [],
+      page.fontsNote ? ['', page.fontsNote] : [],
+    ),
+    ...section(
+      'Data and services',
+      services.length ? ['| Name | Used for | Terms |', '| --- | --- | --- |', ...services] : [],
+    ),
+    ...section('License texts', [texts.join('\n\n')]),
     '',
   ].join('\n');
 }
@@ -212,7 +314,10 @@ export function thirdPartyNotices(options: NoticesOptions): AstroIntegration {
         for (const root of roots) {
           const info = readPackage(root);
           const label = options.labels?.[info.name];
-          byKey.set(`${info.name}@${info.version}`, label ? { ...info, label } : info);
+          byKey.set(
+            `${info.name}@${info.version}`,
+            label ? { ...info, label: label.name, use: label.use } : info,
+          );
         }
         const packages = [...byKey.values()];
         const bad = packages.filter((p) => !licenseAllowed(p.license, allow));
@@ -223,7 +328,7 @@ export function thirdPartyNotices(options: NoticesOptions): AstroIntegration {
         }
         writeFileSync(
           join(fileURLToPath(dir), NOTICES_FILE),
-          renderNotices(packages, options.extras ?? []),
+          renderNotices(packages, options.extras ?? [], options),
         );
         logger.info(`${NOTICES_FILE}: ${packages.length + (options.extras?.length ?? 0)} entries`);
       },

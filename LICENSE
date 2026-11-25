@@ -169,24 +169,36 @@ Requests for permissions beyond this License — including commercial use,
 hosting, or distribution of Derivative Works — may be directed to Licensor
 at kiarashfa@gmail.com.
 
-Annex A: Project-Specific Terms for Xtraplaytion
+Appendix: Project-Specific Terms
 
-This Annex forms part of this License as applied to the Xtraplaytion
-project. It supplements and clarifies the numbered Sections above. It does
-not remove any restriction in them, except where it says so expressly. The
-text of the numbered Sections is Version 1.0 of this License, unchanged.
+This Appendix forms part of this License as applied to Xtraplaytion. It
+supplements and clarifies the numbered Sections above. It does not remove
+any restriction in them, except where it says so expressly. The text of the
+numbered Sections is Version 1.0 of this License, unchanged.
 
-A1. Visitor Outputs
+A1. Third-Party Material
 
-A person who uses the official website deployed by Licensor (a "Visitor")
-owns the images, videos, animated GIFs, exported files, and saved
-sandboxes that the Visitor creates through it ("Outputs"). A Visitor may
-use, publish, and share Outputs for any lawful purpose, without
-permission from Licensor and without attribution. Outputs grant no rights
-in the Software itself, and an Output may contain Third-Party Material
-(such as a font) that remains governed by its own license.
+Third-Party Material used by this project is identified in the file
+THIRD_PARTY.md at the root of this repository. Section 6 applies to
+everything listed in that file: it is governed solely by its original
+license, it is not covered by this License, and this License does not apply
+to it.
 
-A2. Official-Site Embedding
+A2. Outputs
+
+A person who uses the Software, or the official website deployed by
+Licensor, owns the images, videos, animated GIFs, exported files, and saved
+sandboxes that the person creates through it ("Outputs"). Outputs are not
+Software for the purposes of this License. Sections 3, 4, and 5 do not
+apply to Outputs: they may be used, copied, modified, published,
+distributed, and sublicensed for any lawful purpose, including commercial
+purposes, without charge, without permission from Licensor, and without
+attribution. Licensor claims no ownership of Your input or of Outputs.
+Outputs grant no rights in the Software itself, and an Output may contain
+Third-Party Material (such as a font) that remains governed by its own
+license.
+
+A3. Official-Site Embedding
 
 Linking to, or embedding, the official deployment of the website operated
 by Licensor (for example, through the embed widget, or an inline frame
@@ -194,16 +206,3 @@ whose address points to that deployment, in the manner Licensor documents)
 is not to Deploy or Operate the Software, and requires no permission. This
 clause does not permit copying the Software's files to Your own host, and
 Section 4(e) continues to apply to any such embedding.
-
-A3. Third-Party Notices
-
-Third-Party Material used by this project is identified in the file
-THIRD_PARTY.md in this repository. Section 6 applies to everything
-listed in that file.
-
-A4. Lessons and Other Content
-
-The Software includes the lesson text, presets, descriptions,
-illustrations, and all other original content in this repository. That
-content is covered by Sections 3 and 4 on the same terms as the source
-code, except for Outputs, which are governed by Clause A1.

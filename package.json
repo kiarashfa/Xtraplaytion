@@ -12,8 +12,8 @@
     "build": "pnpm --filter @xtraplaytion/web build",
     "preview": "pnpm --filter @xtraplaytion/web preview",
     "lint": "eslint .",
-    "format": "prettier --write . !pnpm-lock.yaml !THIRD_PARTY.md !**/fixtures/*.json !**/gallery/thumbs.json",
-    "format:check": "prettier --check . !pnpm-lock.yaml !THIRD_PARTY.md !**/fixtures/*.json !**/gallery/thumbs.json",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
     "test:e2e": "pnpm --filter @xtraplaytion/web test:e2e",
@@ -38,22 +38,5 @@
     "typescript": "6.0.3",
     "typescript-eslint": "8.72.1",
     "vitest": "5.0.5"
-  },
-  "prettier": {
-    "singleQuote": true,
-    "printWidth": 100,
-    "endOfLine": "lf",
-    "plugins": [
-      "prettier-plugin-astro",
-      "prettier-plugin-svelte"
-    ],
-    "overrides": [
-      {
-        "files": "*.astro",
-        "options": {
-          "parser": "astro"
-        }
-      }
-    ]
   }
 }

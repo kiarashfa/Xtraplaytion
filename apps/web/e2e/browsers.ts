@@ -9,7 +9,9 @@ import {
   type BrowserContextOptions,
   type Page,
 } from 'playwright-core';
-import { CONSENT_KEY, type Consent } from '../src/lib/consent.ts';
+import type { ConsentChoice } from '../src/lib/consent.ts';
+
+const CONSENT_KEY = 'kfa-consent';
 
 export interface Target {
   name: string;
@@ -55,18 +57,25 @@ export async function openPage(
   browser: Browser,
   target: Target,
   baseURL: string,
-  options: { consent?: Consent | null; colorScheme?: 'light' | 'dark' } = {},
+  options: { consent?: ConsentChoice | null; colorScheme?: 'light' | 'dark'; debug?: boolean } = {},
 ): Promise<Session> {
   const origin = new URL(baseURL).origin;
   // Most tests act as a returning visitor who already declined analytics.
   const consent = options.consent === undefined ? 'denied' : options.consent;
+  const storage: { name: string; value: string }[] = [];
+  if (consent) {
+    const record = { v: 1, analytics: consent, at: new Date().toISOString() };
+    storage.push({ name: CONSENT_KEY, value: JSON.stringify(record) });
+  }
+  // Localhost never reports unless this flag is set: tests that watch the Google request set it.
+  if (options.debug) storage.push({ name: 'kfa-consent-debug', value: '1' });
   const context = await browser.newContext({
     ...target.context,
     baseURL,
     colorScheme: options.colorScheme ?? 'light',
     storageState: {
       cookies: [],
-      origins: consent ? [{ origin, localStorage: [{ name: CONSENT_KEY, value: consent }] }] : [],
+      origins: storage.length ? [{ origin, localStorage: storage }] : [],
     },
   });
   const external: string[] = [];

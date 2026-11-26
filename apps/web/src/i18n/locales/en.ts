@@ -55,13 +55,6 @@ const en = {
   'footer.cookies': 'Cookie settings',
   'footer.label': 'Site links',
 
-  'consent.label': 'Cookie consent',
-  'consent.title': 'Analytics cookie?',
-  'consent.body':
-    'We would like to count visits with Google Analytics. It sets a cookie only if you accept, and your experiments are never sent.',
-  'consent.accept': 'Accept',
-  'consent.decline': 'Decline',
-
   'common.epochs': '{count, plural, one {# epoch} other {# epochs}}',
 
   'nav.playground': 'Playground',

@@ -22,11 +22,9 @@ const link = 'inline-flex min-h-11 items-center underline-offset-4 hover:underli
       <a class={link} href={SITE.repoUrl}>
         {t('footer.source')}
       </a>
-      {SITE.analytics.enabled && (
-        <button type="button" class={`${link} cursor-pointer`} data-consent-open>
-          {t('footer.cookies')}
-        </button>
-      )}
+      <button type="button" class={`${link} cursor-pointer`} data-consent-open>
+        {t('footer.cookies')}
+      </button>
     </nav>
   </div>
 </footer>

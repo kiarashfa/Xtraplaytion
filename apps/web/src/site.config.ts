@@ -9,9 +9,4 @@ export const SITE = {
   repoUrl: 'https://github.com/kiarashfa/Xtraplaytion',
   /** Copyright year shown in the footer. */
   copyrightYear: 2026,
-  analytics: {
-    ga4MeasurementId: 'G-0RNZNZBMNC',
-    /** GA loads only after the visitor accepts in the consent bar (components/ConsentBar.astro). */
-    enabled: true,
-  },
 } as const;

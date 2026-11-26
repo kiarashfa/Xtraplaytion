@@ -59,6 +59,7 @@ describe.each(targets)('$name', (target) => {
   test('share links rebuild the experiment', async () => {
     const { context, page } = await openPage(browser, target, baseURL);
     await page.goto('./playground/');
+    await hydrated(page);
     await page.getByRole('textbox', { name: 'f(x) =' }).fill('exp(-x^2) cos(5x)');
     await showTab(page, 'Models');
     // the editor starts closed

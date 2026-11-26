@@ -36,7 +36,9 @@ describe.each(targets)('$name', (target) => {
     });
     await page.goto('./');
     await page.getByRole('button', { name: 'Reject' }).click();
-    expect(await page.getByRole('region', { name: 'Cookie consent' }).isVisible()).toBe(false);
+    // The bar fades for 250 ms before it gets the hidden attribute, so wait for that.
+    const bar = page.getByRole('region', { name: 'Cookie consent' });
+    await expect.poll(() => bar.isVisible()).toBe(false);
     const stored = await page.evaluate((k) => localStorage.getItem(k), CONSENT_KEY);
     expect(JSON.parse(stored ?? '{}')).toMatchObject({ v: 1, analytics: 'denied' });
     await page.reload({ waitUntil: 'networkidle' });

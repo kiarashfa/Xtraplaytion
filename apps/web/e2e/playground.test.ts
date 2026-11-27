@@ -83,7 +83,9 @@ describe.each(targets)('$name', (target) => {
       '17',
     );
     await context.close();
-  });
+    // Firefox takes about ten times longer than Chrome on this flow (a dozen sequential steps,
+    // two page loads), so it needs more than the default 30 s test budget.
+  }, 90_000);
 
   test('preset links and bad links', async () => {
     const { context, page } = await openPage(browser, target, baseURL);

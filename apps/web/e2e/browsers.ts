@@ -88,7 +88,12 @@ export async function openPage(
   });
   const page = await context.newPage();
   const problems: string[] = [];
-  page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`));
+  page.on('pageerror', (e) => {
+    // WebKit reports a same-origin app chunk (worker or recording) whose load a navigation
+    // cancelled as an access control error. The page is leaving, so it is not a page error.
+    if (/\/_astro\/[^ ]+ due to access control checks/.test(e.message)) return;
+    problems.push(`pageerror: ${e.message}`);
+  });
   page.on('console', (m) => {
     if (m.type() !== 'error') return;
     const text = m.text();

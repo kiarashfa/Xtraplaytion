@@ -1,4 +1,4 @@
-name: CI
+name: CI and deploy
 
 on:
   push:
@@ -9,18 +9,19 @@ on:
 permissions:
   contents: read
 
+# One deployment at a time. A newer pull request push cancels the older check; a deploy is never cancelled.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: pages-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   ASTRO_TELEMETRY_DISABLED: '1'
 
 jobs:
-  check:
+  build:
     name: Check and build
-    runs-on: ubuntu-latest
     timeout-minutes: 30
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
 
@@ -28,14 +29,13 @@ jobs:
 
       - uses: actions/setup-node@v7
         with:
-          node-version: lts/*
+          node-version: 26
           cache: pnpm
 
       - run: pnpm install --frozen-lockfile
 
-      # Lint, format, typecheck, unit tests, build, third-party notices. The cloud save ids are
-      # public by design (an OAuth client id and a Dropbox app key); without them the site simply
-      # offers no cloud save.
+      # Lint, format, typecheck, unit tests, build, third-party notices. The cloud save ids are public by
+      # design (an OAuth client id and a Dropbox app key); without them the site simply offers no cloud save.
       - run: pnpm check
         env:
           GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
@@ -44,31 +44,30 @@ jobs:
       # Google Chrome ships with the runner; Firefox and WebKit are installed for CI only.
       - name: Install Firefox and WebKit
         run: pnpm --filter @xtraplaytion/dmath exec playwright-core install --with-deps firefox webkit
+
       - name: Browser tests
         run: pnpm test:e2e
         env:
           XP_BROWSERS: chrome,firefox,webkit
+
       - name: Identical math in every engine
         run: pnpm test:engines
         env:
           XP_BROWSERS: chrome,firefox,webkit
 
       - uses: actions/upload-pages-artifact@v5
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:
           path: apps/web/dist
+          include-hidden-files: true
 
   deploy:
-    name: Deploy to GitHub Pages
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: check
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       pages: write
       id-token: write
-    concurrency:
-      group: pages
-      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

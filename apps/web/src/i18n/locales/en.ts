@@ -43,8 +43,11 @@ const en = {
   'figure.legend.data': 'Training data',
   'figure.legend.model': 'Model',
 
-  'notFound.title': 'Page not found',
-  'notFound.body': 'This page does not exist, or it moved.',
+  'notFound.title': 'Not found',
+  'notFound.description': 'There is no page at this address.',
+  'notFound.heading': 'This page is outside the training range.',
+  'notFound.body':
+    'Past the data a model has seen, its predictions fall apart. Nothing lives at this address, or it moved.',
   'notFound.home': 'Go to the home page',
 
   'footer.copyright': '© {year} Kiarash Farajzadehahary',

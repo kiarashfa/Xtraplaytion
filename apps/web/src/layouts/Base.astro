@@ -15,11 +15,13 @@ interface Props {
   description?: string;
   /** Full-width app layout (playground). */
   wide?: boolean;
+  /** Keep the page out of search results (the 404 page). */
+  noindex?: boolean;
 }
 
 const t = useTranslations();
 const locale = localeInfo();
-const { title, description = t('site.description'), wide = false } = Astro.props;
+const { title, description = t('site.description'), wide = false, noindex = false } = Astro.props;
 const here = Astro.url.pathname.replace(/\/+$/, '/');
 const nav = [
   { href: url('playground/'), label: t('nav.playground') },
@@ -41,7 +43,7 @@ const imageUrl = new URL(url('og-image.jpg'), Astro.site);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <link rel="icon" href={url('favicon.ico')} sizes="32x32" />
     <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
     <link rel="apple-touch-icon" href={url('apple-touch-icon.png')} />

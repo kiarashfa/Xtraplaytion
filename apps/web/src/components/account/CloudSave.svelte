@@ -9,9 +9,11 @@
     connectGoogle,
     disconnect,
     loadGoogle,
+    PROVIDERS,
     sync,
-  } from '../../lib/account/cloud.ts';
-  import { ago, PROVIDERS, type Provider } from '../../lib/account/local.ts';
+    type Provider,
+  } from '../../lib/cloud/index.ts';
+  import { ago } from '../../lib/account/local.ts';
   import { cloudErrorText } from '../../lib/account/messages.ts';
   import type { MergeSummary } from '../../lib/account/save.ts';
   import { visitor } from '../../lib/account/visitor.svelte.ts';

@@ -4,8 +4,13 @@
   // picture, name and numbers, cloud save, the save file, recent experiments and signing out.
   import { onMount } from 'svelte';
   import { useTranslations } from '../../i18n';
-  import { finishDropbox, isDropboxReturn, startAutoSave } from '../../lib/account/cloud.ts';
-  import { onLocalChange, PROVIDERS } from '../../lib/account/local.ts';
+  import {
+    finishDropbox,
+    isDropboxReturn,
+    PROVIDERS,
+    startAutoSave,
+  } from '../../lib/cloud/index.ts';
+  import { onLocalChange } from '../../lib/account/local.ts';
   import { cloudErrorText, describeMerge } from '../../lib/account/messages.ts';
   import {
     exportSave,

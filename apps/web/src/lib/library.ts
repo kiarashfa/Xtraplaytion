@@ -2,7 +2,7 @@
 // settings, a thumbnail and (separately, so listing stays fast) the results as a
 // compressed recording. The same database keeps the visitor's profile and a note of deleted
 // entries (META), so the save file and the cloud copy can be merged without losing anything.
-import { markChanged } from './account/local.ts';
+import { markChanged } from './cloud/state.ts';
 import { ENTRIES, LibraryFailure, META, pruneRemoved, req, RESULTS, tx } from './db.ts';
 import { compressRecording, decompressRecording, type Recording } from './recording.ts';
 import { validateState, type ExperimentState } from './share.ts';

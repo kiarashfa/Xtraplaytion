@@ -123,15 +123,8 @@ const item = 'xp-menuitem w-full text-[15px] font-medium text-ink no-underline [
 
 <script>
   import { createFormatter } from '../../i18n/format.ts';
-  import {
-    ago,
-    cloudDot,
-    cloudState,
-    onLocalChange,
-    paintAvatar,
-    profileMirror,
-    PROVIDERS,
-  } from '../../lib/account/local.ts';
+  import { ago, onLocalChange, paintAvatar, profileMirror } from '../../lib/account/local.ts';
+  import { cloudDot, cloudState, PROVIDERS } from '../../lib/cloud/state.ts';
   import { countEntries } from '../../lib/db.ts';
 
   const root = document.querySelector<HTMLElement>('[data-profile]');
@@ -270,6 +263,6 @@ const item = 'xp-menuitem w-full text-[15px] font-medium text-ink no-underline [
     onLocalChange(paint);
     paint();
     // Keeps the cloud save current from every page (loaded only when one is connected).
-    if (cloudState()) void import('../../lib/account/cloud.ts').then((m) => m.startAutoSave());
+    if (cloudState()) void import('../../lib/cloud/index.ts').then((m) => m.startAutoSave());
   }
 </script>

@@ -886,6 +886,9 @@ const en = {
   'cloud.error.googleAgain': 'Google needs you to sign in again.',
   'cloud.error.googleClick': 'Google needs a click to save again.',
   'cloud.error.dropboxAgain': 'Dropbox needs you to connect again.',
+  'cloud.error.wrongAccount': 'This save belongs to {account}. Please sign in with that account.',
+  'cloud.error.expired': 'That Dropbox sign-in took too long. Connect again.',
+  'cloud.error.missing': 'That save is no longer in your {where}.',
   'cloud.error.http': '{where} answered with an error ({status}). Try again later.',
   'cloud.error.offline':
     'No connection to {where}. Your changes stay here and are saved when you are back online.',

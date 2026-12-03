@@ -1,7 +1,7 @@
 // Signing out of this browser, from the header menu or the profile page. Loaded on demand.
 
-import { CloudError, disconnect, loadGoogle, sync } from './cloud.ts';
-import { cloudState, unsaved } from './local.ts';
+import { cloudState, unsaved } from '../cloud/state.ts';
+import { CloudError, disconnect, loadGoogle, sync } from '../cloud/index.ts';
 import { clearBrowser } from './save.ts';
 
 /** Loads Google's sign-in ahead of the click, so its window may open straight from it. */

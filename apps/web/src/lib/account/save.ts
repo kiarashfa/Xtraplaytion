@@ -19,12 +19,11 @@ import {
   validLearning,
   type Learning,
 } from './learning.ts';
+import { cloudConfig, MAX_SAVE, SAVE_FILE_NAME } from '../cloud/config.ts';
+import { markChanged } from '../cloud/state.ts';
 import {
-  CHANGED_EVENT,
-  CHANGED_KEY,
   initialsOf,
   isTint,
-  markChanged,
   PROFILE_KEY,
   writeJson,
   type ProfileMirror,
@@ -34,8 +33,7 @@ import {
 export const SAVE_FORMAT = 'xtraplaytion-save';
 export const SAVE_VERSION = 1;
 /** Largest save file accepted (Dropbox takes up to 150 MB in one upload). */
-export const MAX_SAVE = 100 * 1024 * 1024;
-export const SAVE_FILE_NAME = 'xtraplaytion-save.json';
+export { MAX_SAVE, SAVE_FILE_NAME };
 export const NAME_MAX = 60;
 export const LETTERS_MAX = 3;
 /** Largest stored photo (data: URL length); the picture dialog makes about 10 KB. */
@@ -442,7 +440,7 @@ export async function clearBrowser(): Promise<void> {
     t.objectStore(META).clear();
   });
   writeJson(PROFILE_KEY, null);
-  writeJson(CHANGED_KEY, null);
+  writeJson(cloudConfig.keys.changed, null);
   writeJson(LEARNING_KEY, null);
-  dispatchEvent(new CustomEvent(CHANGED_EVENT));
+  dispatchEvent(new CustomEvent(cloudConfig.events.changed));
 }

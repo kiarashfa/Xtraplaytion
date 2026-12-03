@@ -9,6 +9,7 @@ import { presetState } from '../src/lib/experiment.ts';
 import { experimentFile } from '../src/lib/file.ts';
 import { PRESETS } from '../src/lib/presets.ts';
 import { hydrated, openPage, targets } from './browsers.ts';
+import { stubCloud } from './cloud-stub.ts';
 
 const baseURL = inject('baseURL');
 const PHOTO = fileURLToPath(new URL('../public/og-image.jpg', import.meta.url));
@@ -142,8 +143,8 @@ describe.each(targets)('$name', (target) => {
       ctx.skip(); // a build without the Dropbox app key offers no cloud save
       return;
     }
-    // A stand-in for Dropbox, shared by both browsers.
-    const cloud = { file: null as string | null, rev: 0, revoked: 0 };
+    // A stand-in for Dropbox (cloud-stub.ts, shared with the other projects), used by both browsers.
+    const cloud = await stubCloud(page, { account: { name: 'Test', email: 'test@example.com' } });
     // Clicks Connect, waits until the page has really left for Dropbox, then comes back the way
     // Dropbox sends visitors back: to the redirect address with a code and the same state.
     const connectDropbox = async (p: Page) => {
@@ -161,46 +162,6 @@ describe.each(targets)('$name', (target) => {
       await p.goto(back.href);
       await hydrated(p);
     };
-    const answer = async (p: Page) => {
-      // Dropbox's sign-in page (connectDropbox plays the visitor coming back from it).
-      await p.route('https://www.dropbox.com/**', (route) =>
-        route.fulfill({
-          status: 200,
-          contentType: 'text/html',
-          body: '<!doctype html><title>Dropbox</title>',
-        }),
-      );
-      await p.route('https://api.dropboxapi.com/**', (route) => {
-        const path = new URL(route.request().url()).pathname;
-        const json = (status: number, body: unknown) =>
-          route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
-        if (path === '/oauth2/token')
-          return json(200, { access_token: 'a', refresh_token: 'r', expires_in: 14400 });
-        if (path === '/2/users/get_current_account')
-          return json(200, { name: { display_name: 'Test' }, email: 'test@example.com' });
-        if (path === '/2/files/get_metadata')
-          return cloud.file ? json(200, { rev: String(cloud.rev) }) : json(409, {});
-        if (path === '/2/auth/token/revoke') {
-          cloud.revoked++;
-          return json(200, null);
-        }
-        return json(404, {});
-      });
-      await p.route('https://content.dropboxapi.com/**', async (route) => {
-        const path = new URL(route.request().url()).pathname;
-        if (path === '/2/files/download')
-          return route.fulfill({ status: 200, body: cloud.file ?? '' });
-        cloud.file = route.request().postData();
-        cloud.rev++;
-        return route.fulfill({
-          status: 200,
-          contentType: 'application/json',
-          body: JSON.stringify({ rev: String(cloud.rev) }),
-        });
-      });
-    };
-
-    await answer(page);
     await addExperiment(page, 'Kept in the cloud');
     await setUpProfile(page, 'Alan Turing');
     await connectDropbox(page);
@@ -211,7 +172,7 @@ describe.each(targets)('$name', (target) => {
       .poll(() => page.locator('[data-cloud-provider=dropbox]').textContent())
       .toContain('test@example.com');
     expect(page.url()).not.toContain('code=');
-    const saved = JSON.parse(cloud.file ?? '{}');
+    const saved = JSON.parse(cloud.files.get('xtraplaytion-save.json')?.text ?? '{}');
     expect(saved.profile.name).toBe('Alan Turing');
     expect(saved.entries).toHaveLength(1);
     expect(await page.locator('[data-cloud-dot]').first().getAttribute('data-dot')).toBe('saved');
@@ -219,11 +180,11 @@ describe.each(targets)('$name', (target) => {
     // With everything in the cloud, signing out needs no question.
     await page.locator('[data-user-signout]').click();
     await expect.poll(() => page.locator('[data-user-welcome]').count()).toBe(1);
-    expect(cloud.revoked).toBe(1);
+    expect(cloud.revokeCalls).toBe(1);
 
     // A new browser signs in by connecting the same Dropbox.
     const other = await openPage(browser, target, baseURL);
-    await answer(other.page);
+    await stubCloud(other.page, { share: cloud, account: cloud.account });
     await other.page.goto('./user/', { waitUntil: 'networkidle' });
     await hydrated(other.page);
     await connectDropbox(other.page);

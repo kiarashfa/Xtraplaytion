@@ -2,16 +2,11 @@
 // name and picture (so the header can draw the profile circle at once), when this browser last
 // changed anything that goes into the save file, and the cloud connection. All of it lives in
 // this browser's localStorage; the real profile and the experiments are in IndexedDB.
+// The cloud connection itself is in lib/cloud/.
+
+import { cloudConfig } from '../cloud/config.ts';
 
 export const PROFILE_KEY = 'xp-profile';
-export const CHANGED_KEY = 'xp-changed';
-export const CLOUD_KEY = 'xp-cloud';
-/** Fired on window in this tab; other tabs see the localStorage write as a `storage` event. */
-export const CHANGED_EVENT = 'xp:changed';
-export const CLOUD_EVENT = 'xp:cloud';
-
-export const PROVIDERS = { google: 'Google Drive', dropbox: 'Dropbox' } as const;
-export type Provider = keyof typeof PROVIDERS;
 
 /** Background colors for initials (white letters reach 4.5:1 on each). */
 export const TINTS = {
@@ -35,22 +30,6 @@ export interface ProfileMirror {
   /** Letters to show without a photo ('' falls back to the person icon). */
   letters: string;
   tint: Tint;
-}
-
-export interface CloudState {
-  provider: Provider;
-  account: { name: string; email: string } | null;
-  /** When the data last uploaded was gathered (ISO), or null before the first save. */
-  savedAt: string | null;
-  /** The cloud file's version as last seen here. */
-  rev: string | null;
-  /** Google Drive file id. */
-  file: string | null;
-  token: { access: string; expires: number } | null;
-  /** Dropbox refresh token. */
-  refresh: string | null;
-  /** The last save failed: 'auth' needs a click to sign in again; 'error' will be retried. */
-  problem?: 'auth' | 'error' | null;
 }
 
 export function readJson<T>(key: string): T | null {
@@ -92,33 +71,6 @@ export function profileMirror(): ProfileMirror | null {
     : null;
 }
 
-export function cloudState(): CloudState | null {
-  const s = readJson<CloudState>(CLOUD_KEY);
-  return s && typeof s === 'object' && s.provider in PROVIDERS ? s : null;
-}
-
-export function changedAt(): number {
-  return Date.parse(readJson<string>(CHANGED_KEY) ?? '') || 0;
-}
-
-/** Records that the save file's content changed in this browser, and tells pages and tabs. */
-export function markChanged(): void {
-  writeJson(CHANGED_KEY, new Date().toISOString());
-  dispatchEvent(new CustomEvent(CHANGED_EVENT));
-}
-
-/** True when this browser holds changes that are not in the cloud save yet. */
-export function unsaved(s: CloudState | null = cloudState()): boolean {
-  return !!s && changedAt() > (s.savedAt ? Date.parse(s.savedAt) : 0);
-}
-
-/** 'saved', 'pending' (changes waiting), 'auth' (needs a click) or null without a cloud. */
-export function cloudDot(s: CloudState | null = cloudState()): 'saved' | 'pending' | 'auth' | null {
-  if (!s) return null;
-  if (s.problem === 'auth') return 'auth';
-  return unsaved(s) || s.problem === 'error' ? 'pending' : 'saved';
-}
-
 /** "now", "4 minutes ago", "yesterday"... in the page's language. */
 export function ago(iso: string | null, now = Date.now(), locale = 'en'): string {
   if (!iso) return '';
@@ -134,19 +86,20 @@ export function ago(iso: string | null, now = Date.now(), locale = 'en'): string
 
 /** Calls `fn` whenever the profile, the save or the cloud state changes, here or in another tab. */
 export function onLocalChange(fn: () => void): () => void {
+  const { keys, events } = cloudConfig;
   const onStorage = (event: StorageEvent) => {
     if (
       event.key === null ||
-      [PROFILE_KEY, CHANGED_KEY, CLOUD_KEY, 'xp-learning'].includes(event.key)
+      [PROFILE_KEY, keys.changed, keys.cloud, 'xp-learning'].includes(event.key)
     )
       fn();
   };
-  addEventListener(CHANGED_EVENT, fn);
-  addEventListener(CLOUD_EVENT, fn);
+  addEventListener(events.changed, fn);
+  addEventListener(events.cloud, fn);
   addEventListener('storage', onStorage);
   return () => {
-    removeEventListener(CHANGED_EVENT, fn);
-    removeEventListener(CLOUD_EVENT, fn);
+    removeEventListener(events.changed, fn);
+    removeEventListener(events.cloud, fn);
     removeEventListener('storage', onStorage);
   };
 }

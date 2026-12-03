@@ -6,7 +6,9 @@
 // Merging two records never loses anything: a lesson or a favorite keeps its latest change,
 // a guess keeps the first answer, challenge rounds and opened races are joined.
 import { META, req, tx } from '../db.ts';
-import { CHANGED_EVENT, markChanged, readJson, writeJson } from './local.ts';
+import { cloudConfig } from '../cloud/config.ts';
+import { markChanged } from '../cloud/state.ts';
+import { readJson, writeJson } from './local.ts';
 
 export const LEARNING_KEY = 'xp-learning';
 /** Fired on window when a lesson island finishes a race (detail: { key }). */
@@ -235,7 +237,7 @@ export async function updateLearning(change: (l: Learning) => Learning): Promise
   // The copy first, so this page and the header see the change even if storage is blocked.
   const quick = change(fromMirror);
   mirrorLearning(quick);
-  dispatchEvent(new CustomEvent(CHANGED_EVENT));
+  dispatchEvent(new CustomEvent(cloudConfig.events.changed));
   try {
     const result = await tx([META], 'readwrite', async (t) => {
       const store = t.objectStore(META);

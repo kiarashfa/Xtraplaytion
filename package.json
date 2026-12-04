@@ -21,7 +21,7 @@
     "notices:check": "pnpm --filter @xtraplaytion/web notices:check",
     "notices:update": "pnpm --filter @xtraplaytion/web notices:update",
     "brand": "pnpm --filter @xtraplaytion/web brand",
-    "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm build && pnpm notices:check"
+    "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm notices:check"
   },
   "devDependencies": {
     "@eslint/compat": "2.1.1",

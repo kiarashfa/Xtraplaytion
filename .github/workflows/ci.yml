@@ -45,6 +45,9 @@ jobs:
           GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
           DROPBOX_APP_KEY: ${{ vars.DROPBOX_APP_KEY }}
 
+      # The notices check reads the THIRD_PARTY.md that the build writes, so it runs after the build.
+      - run: pnpm notices:check
+
       # Google Chrome ships with the runner; Firefox and WebKit are installed for CI only.
       - name: Install Firefox and WebKit
         run: pnpm --filter @xtraplaytion/dmath exec playwright-core install --with-deps firefox webkit

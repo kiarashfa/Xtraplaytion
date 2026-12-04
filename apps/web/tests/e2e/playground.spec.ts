@@ -304,6 +304,7 @@ test('a heavy preset plays its recording where training would be slow', async ({
   expect(problems).toEqual([]);
 });
 test('lesson 2: a recorded race and a live one, both revealed', async ({ page, problems }) => {
+  test.setTimeout(90_000);
   await page.goto('./lessons/width-depth-and-spectral-bias/', { waitUntil: 'networkidle' });
   for (const id of ['race-width', 'race-depth']) {
     const race = page.locator(`[data-lesson-race=${id}]`);
@@ -315,11 +316,12 @@ test('lesson 2: a recorded race and a live one, both revealed', async ({ page, p
   }
   expect(await page.locator('[data-lesson-race=race-width]').getByText('Recorded').count()).toBe(1);
   expect(problems).toEqual([]);
-}, 90_000);
+});
 
 // Lesson races train live on the CPU; CI WebKit (2-core Linux runner) is several times
 // slower than a desktop, so these waits are generous.
 test('lesson 4: classical races, revealed', async ({ page, problems }) => {
+  test.setTimeout(330_000);
   await page.goto('./lessons/classical-models-out-of-range/', { waitUntil: 'networkidle' });
   for (const id of ['classic-beyond', 'classic-runge']) {
     const race = page.locator(`[data-lesson-race=${id}]`);
@@ -330,7 +332,7 @@ test('lesson 4: classical races, revealed', async ({ page, problems }) => {
       .toBe(true);
   }
   expect(problems).toEqual([]);
-}, 330_000);
+});
 
 // The lesson text says degree 7 and the strongest penalty win (measured on data seeds 7-9).
 test('lesson 3: overfitting races end as the lesson says', async ({ page, problems }) => {

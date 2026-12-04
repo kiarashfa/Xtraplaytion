@@ -2,6 +2,7 @@
   "name": "xtraplaytion",
   "private": true,
   "type": "module",
+  "version": "1.3.0",
   "license": "SEE LICENSE IN LICENSE",
   "packageManager": "pnpm@12.15.0",
   "engines": {

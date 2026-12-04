@@ -45,15 +45,22 @@ jobs:
       - name: Install Firefox and WebKit
         run: pnpm --filter @xtraplaytion/dmath exec playwright-core install --with-deps firefox webkit
 
-      - name: Browser tests
-        run: pnpm test:e2e
-        env:
-          XP_BROWSERS: chrome,firefox,webkit
-
       - name: Identical math in every engine
         run: pnpm test:engines
         env:
           XP_BROWSERS: chrome,firefox,webkit
+
+      - name: Browser tests
+        run: pnpm test:e2e
+        env:
+          E2E_BROWSERS: webkit,firefox
+
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-report
+          path: apps/web/tests/e2e/.report/
+          retention-days: 7
 
       - uses: actions/upload-pages-artifact@v5
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
